@@ -29,7 +29,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=20261120-1" />
+    <link rel="stylesheet" href="style.css?v=20261227-1" />
     <script src="site.js?v=20261022-2" defer></script>
   </head>
   <body>
@@ -200,6 +200,23 @@
             <p>With the split on, the same build managed 1.24–1.31×, which is why it's off here. Qwen3.8-27B (1.54×) and LFM2.5-350M (1.14×) haven't been remeasured yet; their October figures are in the
               <a class="text-link" href="https://github.com/Cyronius/zest/blob/main/docs/model-comparison.md">test report</a>.</p>
           </div>
+          <div class="model-results"><h3>How much work should the NPU do?</h3>
+            <p>More NPU work made prompt reading faster on both models we tried, but using all of it wasn't always best. On Qwen3-8B under steady load, sharing each prompt chunk, with 75% on the NPU and 25% on the GPU, was fastest. On LFM3-1.7B, giving the NPU everything was. The GPU handles attention in every row.</p>
+            <div class="model-table-scroll" role="region" aria-label="Speed by share of work on the NPU; scroll horizontally on small screens" tabindex="0"><table class="share-table">
+              <caption>Prompt processing speedup over the GPU alone · one 2,048-token prompt · median of 3 rounds (Qwen3) or 6 (LFM3)</caption>
+              <thead><tr><th scope="col">Work on the NPU</th><th scope="col">Qwen3-8B Q4_1</th><th scope="col">LFM3-1.7B Q8_0</th></tr></thead><tbody>
+              <tr><th scope="row">None<small>GPU alone</small></th><td><strong>1.00×</strong><small>427 tokens/s</small></td><td><strong>1.00×</strong><small>1,503 tokens/s</small></td></tr>
+              <tr><th scope="row">25% of layers<small>The other layers stay on the GPU</small></th><td><strong>1.09×</strong><small>466 tokens/s</small></td><td><strong>1.12×</strong><small>1,641 tokens/s</small></td></tr>
+              <tr><th scope="row">50% of layers<small>The other layers stay on the GPU</small></th><td><strong>1.21×</strong><small>517 tokens/s</small></td><td><strong>1.32×</strong><small>1,906 tokens/s</small></td></tr>
+              <tr><th scope="row">75% of layers<small>17 of 24 layers (71%) on LFM3</small></th><td><strong>1.40×</strong><small>600 tokens/s</small></td><td><strong>1.48×</strong><small>2,215 tokens/s</small></td></tr>
+              <tr><th scope="row">25% of each prompt chunk<small>The GPU does the other 75% at the same time</small></th><td><strong>1.18×</strong><small>504 tokens/s</small></td><td><strong>1.12×</strong><small>1,674 tokens/s</small></td></tr>
+              <tr><th scope="row">50% of each prompt chunk<small>The GPU does the other 50% at the same time</small></th><td><strong>1.49×</strong><small>635 tokens/s</small></td><td><strong>1.35×</strong><small>2,010 tokens/s</small></td></tr>
+              <tr><th scope="row">75% of each prompt chunk<small>The GPU does the other 25% at the same time</small></th><td><strong>2.04×</strong><small>873 tokens/s</small></td><td><strong>1.77×</strong><small>2,662 tokens/s</small></td></tr>
+              <tr><th scope="row">All of it<small>Zest's default on this laptop</small></th><td><strong>1.55×</strong><small>662 tokens/s</small></td><td><strong>1.91×</strong><small>2,900 tokens/s</small></td></tr>
+              </tbody></table></div>
+            <p>Measured 2026-12-27 on the same Strix Point laptop, with v0.3.0 and llama.cpp b12109 directly, not through Lemonade. The laptop had been working for a while, and it slows down when it does. When we rested it for a minute before each run, the two best Qwen3-8B settings were about even: 928 and 940 tokens/s sharing 75%, 833 and 972 with everything on the NPU. We measured speed here, not answer quality.
+              <a class="text-link" href="https://github.com/Cyronius/zest/blob/main/docs/results/strix-point-npu-share-2026-12-27.json">Every run</a></p>
+          </div>
           <div class="model-results"><h3>On Strix Halo, with llama.cpp directly</h3>
             <p>Ryzen AI MAX+ 395 with Radeon 8060S on Linux. This GPU is about as fast as the NPU at the work Zest moves, so Zest runs both at once: each takes half of every large prompt chunk. (On Strix Point's smaller GPU that was slower, so it's off there.) Measured with the v0.3.0 add-on on the earlier llama.cpp b10944. Two mixture-of-experts models we tried came out 4–5% slower; the full table has them.</p>
             <div class="model-table-scroll" role="region" aria-label="Strix Halo model comparison; scroll horizontally on small screens" tabindex="0"><table>
@@ -351,10 +368,13 @@
               On Strix Halo, yes: its large GPU takes half of every big prompt
               chunk while the NPU does the other half. On Strix Point and other
               Radeon 800M laptops this split is turned off by default, because
-              it was slower there: the smaller GPU finishes its half after the
-              NPU, and the NPU waits. With the split off, the NPU takes whole
-              chunks. To try it anyway, set the environment variable
-              <code>ZEST_SPLIT=on</code> before starting the server. The
+              an even split was slower there: the smaller GPU finishes its half
+              after the NPU, and the NPU waits. With the split off, the NPU
+              takes whole chunks. A smaller GPU share can help, though: with
+              75% on the NPU, Qwen3-8B ran faster than the default under steady
+              load, while LFM3-1.7B ran slower. To try it on your model, set
+              the environment variable <code>ZEST_SPLIT=75</code> before
+              starting the server. The
               <a href="https://github.com/Cyronius/zest/blob/main/docs/technical-guide.md#settings">settings list</a>
               has every option.
             </p>
