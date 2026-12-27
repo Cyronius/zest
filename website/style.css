@@ -544,8 +544,12 @@ tbody th {
   font-weight: 600;
 }
 
-td:last-child {
+td:last-child, .share-table td {
   color: var(--yellow);
+}
+
+.share-table {
+  min-width: 0;
 }
 
 td strong {
