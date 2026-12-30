@@ -10,7 +10,7 @@
 
 param(
     [Parameter(Mandatory)] [string] $Version,
-    [string] $Tag   = "b12109",
+    [string] $Tag   = "b13171",
     [string] $Root  = "",
     [string] $Build = "",
     [string] $Out   = ""
@@ -42,8 +42,8 @@ $dl = Join-Path $Out "llama-$Tag-bin-win-vulkan-x64.zip"
 if (-not (Test-Path $dl)) {
     Invoke-WebRequest -Uri "https://github.com/ggml-org/llama.cpp/releases/download/$Tag/llama-$Tag-bin-win-vulkan-x64.zip" -OutFile $dl
 }
-if ($Tag -eq 'b12109' -and (Get-FileHash -Algorithm SHA256 -LiteralPath $dl).Hash.ToLowerInvariant() -ne
-    'ed1d85207f58a292b5e9b9b529ecd4439bb8a60c5460dab0c137ef94d4322f2a') {
+if ($Tag -eq 'b13171' -and (Get-FileHash -Algorithm SHA256 -LiteralPath $dl).Hash.ToLowerInvariant() -ne
+    '71436f810fce3195ce5f90603184cc14da31f5401c60d1624ef8c723ff74a0cd') {
     throw 'llama.cpp archive checksum mismatch'
 }
 Expand-Archive -Path $dl -DestinationPath $stage

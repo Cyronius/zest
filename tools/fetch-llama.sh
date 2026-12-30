@@ -2,8 +2,8 @@
 # The Linux twin of fetch-llama.ps1, adapted from Nulifyer's port: the pinned release (checksum checked) and its headers.
 set -euo pipefail
 
-tag=b12109
-archive_sha256=b5665ff7aaaf87139c3be7dfe417b39a187b97825a626b7cf554b45e4392aa6e
+tag=b13171
+archive_sha256=40233e459624654c2d05cc4e43df51c3072be4ac255e3d83e69380fe1a2708b0
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 tp="$root/third_party"
 dist="$tp/llama-$tag"

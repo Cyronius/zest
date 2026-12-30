@@ -86,13 +86,15 @@ int main() {
     const char * host_only = getenv("ZEST_HOST_ONLY");
     const double rope_tol = host_only && *host_only ? exact : 3e-4;
     using in_t = std::vector<ggml_tensor *>;
-    const auto rope = [&](int n_dims, int mode, int n_ctx_orig, float freq_scale, float ext_factor, bool factors) {
+    const auto rope = [&](int n_dims, int mode, int n_ctx_orig, float freq_scale, float ext_factor, bool factors,
+                          bool truncate = true) {
         return [=](ggml_context * ctx, in_t & in) {
             ggml_tensor * x = input(ctx, in, GGML_TYPE_F32, HD, H, T);
             ggml_tensor * pos = input(ctx, in, GGML_TYPE_I32, T, 1, 1, "pos");
             ggml_tensor * ff = factors ? input(ctx, in, GGML_TYPE_F32, n_dims / 2, 1, 1, "factors") : nullptr;
-            return ggml_rope_ext(ctx, x, pos, ff, n_dims, mode, n_ctx_orig, 10000.0f, freq_scale, ext_factor, 1.0f,
-                                 32.0f, 1.0f);
+            ggml_tensor * out = ggml_rope_ext(ctx, x, pos, ff, n_dims, mode, n_ctx_orig, 10000.0f, freq_scale,
+                                              ext_factor, 1.0f, 32.0f, 1.0f);
+            return truncate ? out : ggml_rope_set_truncate(out, false);
         };
     };
     const op_case cases[] = {
@@ -155,6 +157,7 @@ int main() {
         { "rope, normal, half the head", rope_tol, rope(HD / 2, GGML_ROPE_TYPE_NORMAL, 0, 1.0f, 0.0f, false) },
         { "rope, neox, three quarters", rope_tol, rope(HD * 3 / 4, GGML_ROPE_TYPE_NEOX, 0, 1.0f, 0.0f, false) },
         { "rope, neox, yarn", rope_tol, rope(HD, GGML_ROPE_TYPE_NEOX, 4096, 0.25f, 1.0f, false) },
+        { "rope, neox, yarn, not rounded", rope_tol, rope(HD, GGML_ROPE_TYPE_NEOX, 4096, 0.25f, 1.0f, false, false) },
         { "rope, neox, frequency factors", rope_tol, rope(HD, GGML_ROPE_TYPE_NEOX, 4096, 1.0f, 0.0f, true) },
         { "rope, normal, yarn and factors", rope_tol, rope(HD, GGML_ROPE_TYPE_NORMAL, 4096, 0.25f, 1.0f, true) },
     };

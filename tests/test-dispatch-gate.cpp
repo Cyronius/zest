@@ -75,6 +75,17 @@ int main() {
     check(ggml_backend_dev_supports_op(dev, make_mul_mat(ctx, GGML_TYPE_Q4_0, k, n, 2048)),
           "batch 2048, q4_0 is claimed");
 
+    // llama.cpp can attach a scale to a multiply's weight or to its input; the NPU path applies neither
+    const auto scaled = [&](bool weight, bool input) {
+        ggml_tensor * a = ggml_new_tensor_2d(ctx, GGML_TYPE_Q4_K, k, n);
+        ggml_tensor * b = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, k, 2048);
+        ggml_tensor * s = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, 1);
+        return ggml_mul_mat_ext(ctx, a, b, weight ? s : NULL, input ? s : NULL);
+    };
+    check(ggml_backend_dev_supports_op(dev, scaled(false, false)), "a multiply without scales is claimed");
+    check(!ggml_backend_dev_supports_op(dev, scaled(true, false)), "one with a scale for its weight is not");
+    check(!ggml_backend_dev_supports_op(dev, scaled(false, true)), "nor one with a scale for its input");
+
     // 2*1024*64*1024 = 134 MFLOP, under the 256 MFLOP floor
     check(!ggml_backend_dev_supports_op(dev, make_mul_mat(ctx, GGML_TYPE_Q4_K, 1024, 64, 1024)),
           "a tiny matmul is not claimed even at a large batch");
