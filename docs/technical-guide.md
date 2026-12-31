@@ -742,9 +742,9 @@ CMake and Ninja). Then, from the repository:
 build.cmd
 ```
 
-It downloads llama.cpp b12109 and its matching headers into `third_party\`,
+It downloads llama.cpp b13171 and its matching headers into `third_party\`,
 builds the add-on and its tests, copies the DLL, the kernel and `zest.exe`
-next to the llama.cpp binaries in `third_party\llama-b12109`, and runs the
+next to the llama.cpp binaries in `third_party\llama-b13171`, and runs the
 tests. Run `zest` from there as in [Quick start](#quick-start). The NPU tests run only where the NPU
 driver is installed; the others need a Vulkan GPU. `build.cmd notest` skips
 the tests.

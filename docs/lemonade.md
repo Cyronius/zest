@@ -79,7 +79,7 @@ powershell -ExecutionPolicy Bypass -File tools\start-lemonade.ps1 `
 
 For a repository build, run `build.cmd` first. The launcher finds the pinned
 llama.cpp next to the release's `tools` directory, or in the repository's
-`third_party/llama-b12109`; `-LlamaDir` overrides that location. It probes the
+`third_party/llama-b13171`; `-LlamaDir` overrides that location. It probes the
 NPU before choosing `XDNA0,Vulkan0`, and selects `Vulkan0` when the NPU is
 unavailable. `-GpuOnly` explicitly chooses the GPU. Configuration, probe
 output and server logs live under a separate `-StateDir` (default:
@@ -102,7 +102,7 @@ that same API request, as the benchmark script does.
 
 First build this repository with `build.cmd`, or unpack its b12109 release.
 Download and unpack
-[`lemonade-embeddable-2026.47.1-windows-x64.zip`](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.47.1).
+[`lemonade-embeddable-2026.52.0-windows-x64.zip`](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.52.0).
 No system Lemonade installation is necessary.
 
 From the repository root in PowerShell, edit the first two paths below.
@@ -111,9 +111,9 @@ Use a model already downloaded to disk; the example benchmark uses
 `Qwen3-4B-Q4_K_M.gguf`.
 
 ```powershell
-$lemond = 'C:\path\to\lemonade-embeddable-2026.47.1-windows-x64\lemond.exe'
+$lemond = 'C:\path\to\lemonade-embeddable-2026.52.0-windows-x64\lemond.exe'
 $models = 'C:\path\to\models'
-$llama = (Resolve-Path third_party\llama-b12109).Path
+$llama = (Resolve-Path third_party\llama-b13171).Path
 $demo = Join-Path (Get-Location) 'third_party\lemonade-demo'
 New-Item -ItemType Directory -Force "$demo\cache", "$demo\config" | Out-Null
 @{

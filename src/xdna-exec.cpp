@@ -231,22 +231,24 @@ struct piece {
     const float * rope_table(const ggml_tensor * n) {
         static std::vector<float> table;
         static std::vector<int32_t> key_pos;
-        static float key_par[8] = {};
+        static float key_par[9] = {};
         static const float * key_ff = nullptr;
         const ggml_tensor * b = n->src[1];
         const int32_t * pos = (const int32_t *) data(b);
         const int64_t T_ = std::min<int64_t>(b->ne[0], T);
         const int n_dims = param_i32(n, 1), n_ctx_orig = param_i32(n, 4);
         const float * ff = n->src[2] ? io.param(n->src[2]) : nullptr;
+        const bool truncate = ggml_rope_get_truncate(n);
         // freq_base, freq_scale, ext_factor, attn_factor, beta_fast, beta_slow
-        const float par[8] = { param_f32(n, 5), param_f32(n, 6), param_f32(n, 7), param_f32(n, 8),
-                               param_f32(n, 9), param_f32(n, 10), (float) n_dims, (float) n_ctx_orig };
+        const float par[9] = { param_f32(n, 5), param_f32(n, 6), param_f32(n, 7), param_f32(n, 8),
+                               param_f32(n, 9), param_f32(n, 10), (float) n_dims, (float) n_ctx_orig,
+                               truncate ? 1.0f : 0.0f };
         if ((int64_t) key_pos.size() == T_ && memcmp(key_pos.data(), pos, (size_t) T_ * sizeof(int32_t)) == 0 &&
             memcmp(key_par, par, sizeof(par)) == 0 && key_ff == ff)
             return table.data();
         const float freq_base = par[0], freq_scale = par[1], ext_factor = par[2], attn_factor = par[3];
         float corr[2];
-        ggml_rope_yarn_corr_dims(n_dims, n_ctx_orig, freq_base, par[4], par[5], corr);
+        ggml_rope_yarn_corr_dims(n_dims, n_ctx_orig, freq_base, par[4], par[5], truncate, corr);
         const float theta_scale = std::pow(freq_base, -2.0f / (float) n_dims);
         table.resize((size_t) (T_ * n_dims));
         pool.parallel_for(T_, [&](int64_t t0, int64_t t1) {

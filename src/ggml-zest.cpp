@@ -1522,6 +1522,7 @@ static bool xdna_claim_mul_mat(const ggml_tensor * op) {
     const ggml_tensor * src0 = op->src[0], * src1 = op->src[1];
     if (xdna_op_batch_size(op) < xdna_min_batch()) return false;
     if (!xdna_is_weight(src0)) return false;
+    if (op->src[2] || op->src[3]) return false;  // a scale for the weight or the input: the GPU applies those
     if (op->type != GGML_TYPE_F32 || src1->type != GGML_TYPE_F32) return false;
     if (!ggml_is_contiguous(src1) || src1->ne[2] != 1 || src1->ne[3] != 1) return false;
     if (src0->ne[0] != src1->ne[0]) return false;
